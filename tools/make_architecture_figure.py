@@ -145,19 +145,22 @@ def panel_a(ax, M):
 
     # the gate: the only diamond in the figure
     gx, gy = 96, 34.9
-    ax.add_patch(Polygon([[gx, gy + 11], [gx + 16, gy], [gx, gy - 11], [gx - 16, gy]],
+    ax.add_patch(Polygon([[gx, gy + 12.5], [gx + 20, gy], [gx, gy - 12.5], [gx - 20, gy]],
                          closed=True, facecolor=C_GATE, edgecolor=C_INK,
                          linewidth=0.7, zorder=4))
-    ax.text(gx, gy + 2.4, "mean per-residue", ha="center", va="center",
+    ax.text(gx, gy + 3.0, "mean per-residue", ha="center", va="center",
             fontsize=FS_ANNOT, color="white", zorder=5)
-    ax.text(gx, gy - 0.7, "uncertainty  $u(a) > \\theta$ ?", ha="center",
+    ax.text(gx, gy + 0.2, "uncertainty $u(a)>\\theta$ ?", ha="center",
             va="center", fontsize=FS_ANNOT, color="white", zorder=5)
-    ax.text(gx, gy - 4.2, f"routed fraction $r \\leq$ {M['RouteBudgetMax']}",
-            ha="center", va="center", fontsize=FS_FOOT, color="#FFF0C0", zorder=5)
-    arrow(ax, (76.5, 34.9), (79.5, 34.9))
+    # Kept inside the widened diamond, on its own line and in the smaller size,
+    # so the gate reads as one object rather than a shape with a caption.
+    ax.text(gx, gy - 3.6, f"routed fraction $r \\leq$ {M['RouteBudgetMax']}",
+            ha="center", va="center", fontsize=FS_FOOT - 0.3, color="#FFF0C0",
+            zorder=5)
+    arrow(ax, (72.5, 34.9), (75.5, 34.9))
 
     # YES -> remote
-    arrow(ax, (112.2, 38.0), (147, 38.0), color=C_UP, lw=1.2)
+    arrow(ax, (116.2, 38.0), (147, 38.0), color=C_UP, lw=1.2)
     ax.text(129, 40.3, "yes — escalate", ha="center", va="center",
             fontsize=FS_ANNOT, color=C_UP, fontweight="bold")
     ax.text(129, 35.3, "sequence leaves the lab", ha="center", va="center",
@@ -323,10 +326,10 @@ def panel_c(ax, M, K):
         sp.set_linewidth(0.5)
     ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
-    ax.text(kstar + 0.9, ymax + pad * 0.1,
+    ax.text(kstar + 0.9, ymin + pad * 1.25,
             f"$k^\\star$ = {M['ScaleCrossoverFactor']}\n"
             f"$\\simeq$ {M['ScaleCrossoverParams']}M parameters",
-            ha="left", va="top", fontsize=FS_FOOT, linespacing=1.3)
+            ha="left", va="bottom", fontsize=FS_FOOT, linespacing=1.3)
     ax.text(kmax - 0.8, ymin - pad * 0.1, "routing is greener here",
             ha="right", va="bottom", fontsize=FS_FOOT, color="#1A6B3C")
     ax.text(2.0, ymax + pad * 0.1, "routed", color=C_UP, fontsize=FS_FOOT,
