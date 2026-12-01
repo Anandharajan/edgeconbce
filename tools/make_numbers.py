@@ -416,6 +416,56 @@ def add_region_routing(m: "MacroSet", path: Path) -> None:
     m.add("RegionBootstrapDraws", str(int(boot[b]["resamples"])))
 
 
+def add_region_debias(m: "MacroSet", path: Path) -> None:
+    """Macros for choosing the routing window by corrected rather than raw score.
+
+    The optimism figures are summarised over folds at one budget so the
+    manuscript can state the shape of the surface without a table; the budget
+    is the one the region-routing paragraph already reports.
+    """
+    import statistics
+
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    deb = d["nested_region_debiased"]
+    raw_rows = {r["budget"]: r for r in d["nested_region"]["rows"]}
+    deb_rows = {r["budget"]: r for r in deb["rows"]}
+
+    m.add("DebiasChangedShare", fmt(100.0 * deb["selection_changed_share"], 0))
+
+    interior = [b for b in raw_rows if 0.0 < b < 1.0]
+    deltas = [deb_rows[b]["mcc"] - raw_rows[b]["mcc"] for b in interior]
+    m.add("DebiasMeanDelta", fmt(sum(deltas) / len(deltas), 4))
+    m.add("DebiasBetterCount", str(sum(1 for v in deltas if v > 0)))
+    m.add("DebiasBudgetCount", str(len(deltas)))
+
+    # Optimism by window, averaged over folds, at the reported budget.
+    budget = 0.20
+    by_window: dict[int, list[float]] = {}
+    for row in deb.get("selection_detail", []):
+        if abs(float(row["budget"]) - budget) > 1e-9:
+            continue
+        for c in row["candidates"]:
+            by_window.setdefault(int(c["window"]), []).append(float(c["optimism"]))
+    if by_window:
+        means = {w: statistics.fmean(v) for w, v in by_window.items()}
+        worst = max(means, key=lambda w: means[w])
+        best = min(means, key=lambda w: means[w])
+        m.add("DebiasOptimismBudget", fmt(budget, 2))
+        m.add("DebiasWorstWindow", str(worst))
+        m.add("DebiasWorstOptimism", fmt(means[worst], 4))
+        m.add("DebiasBestWindow", str(best))
+        m.add("DebiasBestOptimism", fmt(means[best], 4))
+        m.add("DebiasLongWindow", str(max(means)))
+        m.add("DebiasLongOptimism", fmt(means[max(means)], 4))
+        spread = statistics.stdev(list(means.values()))
+        within = statistics.fmean(
+            [statistics.stdev(v) for v in by_window.values() if len(v) > 1]
+        )
+        m.add("DebiasBetweenSpread", fmt(spread, 4))
+        m.add("DebiasWithinSpread", fmt(within, 4))
+        m.add("DebiasNoiseRatio", fmt(within / spread, 1))
+
+
 def add_selection_bias_correction(m: "MacroSet", path: Path) -> None:
     """Macros for predicting a grid scan's inflation, and for its sources."""
     d = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -530,6 +580,7 @@ def main() -> int:
     p.add_argument("--selection-bias-curve")
     p.add_argument("--selection-bias-decomposition")
     p.add_argument("--region-routing")
+    p.add_argument("--region-debias")
     p.add_argument("--selection-bias-correction")
     p.add_argument("--transport")
     p.add_argument("--two-node-transport")
@@ -559,6 +610,8 @@ def main() -> int:
         add_selection_bias_decomposition(m, Path(a.selection_bias_decomposition))
     if a.region_routing:
         add_region_routing(m, Path(a.region_routing))
+    if a.region_debias:
+        add_region_debias(m, Path(a.region_debias))
     if a.selection_bias_correction:
         add_selection_bias_correction(m, Path(a.selection_bias_correction))
     if a.transport:

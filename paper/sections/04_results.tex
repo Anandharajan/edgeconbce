@@ -326,6 +326,33 @@ we examined, and its interval contains zero at every one of them. The direction
 is consistent and the magnitude is not resolved at \AntigenCount{} antigens,
 which is the same bound that governs every quality comparison in this paper.
 
+The window is itself a selected quantity, and the selection above takes the
+best score over a grid of candidates evaluated on the training folds. That is
+the procedure this paper criticises, applied to its own architecture. The
+candidates are not interchangeable, so a correction that shifted them all
+equally would leave the ranking untouched: the routing step ranks units and
+spends its budget on the least confident of them, and a short window offers
+more units to choose among than a long one. We therefore estimate each
+candidate's optimism separately, by resampling the training antigens, applying
+the whole routing rule to the resample, and scoring it both there and on the
+antigens the resample left out. Selecting on the corrected score changes the
+window in \DebiasChangedShare{}\% of the fold-and-budget decisions, so the
+correction is not inert.
+
+It does not improve the held-out figure. Over the \DebiasBudgetCount{} interior
+budgets the mean change is \DebiasMeanDelta{} \BiasMetric{}, better at
+\DebiasBetterCount{} of them and worse at the rest. The optimism estimates show
+why. At a budget of \DebiasOptimismBudget{} they run from
+\DebiasWorstOptimism{} at a window of \DebiasWorstWindow{} residues to
+\DebiasBestOptimism{} at \DebiasBestWindow{}, a spread across windows of
+\DebiasBetweenSpread{}; the spread of the same estimate across folds is
+\DebiasWithinSpread{}, larger by a factor of \DebiasNoiseRatio{}. The quantity
+being corrected for cannot be estimated precisely enough at \AntigenCount{}
+antigens to correct with, so most of the changed decisions move between
+candidates these data cannot separate. We report the corrected selection beside
+the uncorrected one and adopt neither as the headline, which is the same
+restraint the rest of this section applies to its own quality comparisons.
+
 One assumption sits under the result and is not tested here. A routed region is
 scored with remote scores computed on the whole sequence, whereas a deployment
 that transmits only a fragment would obtain scores from a model reading less

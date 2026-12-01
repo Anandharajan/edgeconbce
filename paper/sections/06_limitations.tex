@@ -93,3 +93,30 @@ though the draw that produced it is not. The consequence for the reader is
 that the IEDB arm should be treated as a second dataset of opportunity rather
 than as a designed replication, and we do not rest the paper's conclusions on
 it.
+
+\paragraph{Region routing is evaluated with full-context remote scores.} The
+region result in Section~\ref{sec:region-routing} splices in remote scores
+computed on the whole antigen, whereas a deployment that honours the
+disclosure budget would transmit only the routed windows and the remote model
+would score them reading less context. A protein language model's scores
+depend on that context, so the two need not agree, and the direction of any
+disagreement is not obvious: a fragment loses contextual evidence, but it also
+removes residues that compete for attention. We report the frontier under the
+full-context assumption and name it here rather than leaving it to be
+inferred, because the whole point of the architecture is that less is
+transmitted, and the evaluation does not yet transmit less. Settling it needs
+the remote model rerun on fragments at several flanking widths, which is a
+question about the remote model's context sensitivity rather than about the
+routing rule.
+
+\paragraph{Correcting the window selection does not help, and cannot be shown
+to.} Choosing the routing window by the best training-fold score is the
+procedure this paper criticises, so we also select it on a score corrected for
+each candidate's own optimism. That changes \DebiasChangedShare{}\% of the
+decisions and leaves the held-out figure where it was. The correction is not
+thereby shown to be useless: at \AntigenCount{} antigens the optimism differs
+across windows by \DebiasBetweenSpread{} while the same estimate moves
+\DebiasWithinSpread{} from fold to fold, so the data cannot resolve the
+quantity the correction depends on. What can be said is that the uncorrected
+selection was not what limited this result, and that a larger benchmark is the
+only thing that would decide whether the correction earns its place.
